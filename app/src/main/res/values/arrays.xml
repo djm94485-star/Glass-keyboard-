@@ -1,0 +1,16 @@
+<resources>
+    <string-array name="theme_names">
+        <item>Liquid Glass (dark)</item>
+        <item>Dynamic (Monet)</item>
+        <item>Solid dark</item>
+        <item>Solid light</item>
+        <item>My image</item>
+    </string-array>
+    <string-array name="theme_values">
+        <item>glass</item>
+        <item>dynamic</item>
+        <item>dark</item>
+        <item>light</item>
+        <item>image</item>
+    </string-array>
+</resources>
