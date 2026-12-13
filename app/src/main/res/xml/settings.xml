@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="Setup">
+        <Preference
+            android:key="enable"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Turn on GlassKeys in system keyboard settings"
+            android:title="Enable keyboard" />
+        <Preference
+            android:key="select"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Switch to GlassKeys as your current keyboard"
+            android:title="Select keyboard" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="Theme">
+        <Preference
+            android:key="themes"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Choose, create and edit keyboard themes"
+            android:title="Themes" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="Preferences">
+        <SeekBarPreference
+            android:defaultValue="52"
+            android:key="key_height"
+            android:layout="@layout/pref_glass_seekbar"
+            android:max="70"
+            android:title="Key height"
+            app:min="40"
+            app:showSeekBarValue="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="suggest"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Word suggestions above the keys"
+            android:title="Suggestions" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="haptic"
+            android:layout="@layout/pref_glass_item"
+            android:title="Vibrate on keypress" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="sound"
+            android:layout="@layout/pref_glass_item"
+            android:title="Sound on keypress" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="popup"
+            android:layout="@layout/pref_glass_item"
+            android:title="Popup on keypress" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="autocap"
+            android:layout="@layout/pref_glass_item"
+            android:title="Auto-capitalization" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="About">
+        <Preference
+            android:key="about"
+            android:layout="@layout/pref_glass_item"
+            android:selectable="false"
+            android:title="GlassKeys" />
+    </PreferenceCategory>
+</PreferenceScreen>
