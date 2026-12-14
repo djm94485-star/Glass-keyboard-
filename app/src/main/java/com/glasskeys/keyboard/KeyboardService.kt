@@ -1,0 +1,358 @@
+package com.glasskeys.keyboard
+
+import android.widget.FrameLayout
+
+import android.content.ClipboardManager
+import android.content.Intent
+import android.widget.PopupMenu
+import android.widget.Toast
+import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
+import android.inputmethodservice.InputMethodService
+import android.os.Build
+import android.os.SystemClock
+import android.text.InputType
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
+import androidx.preference.PreferenceManager
+
+class KeyboardService : InputMethodService(), KeyboardView.Listener {
+
+    private lateinit var kb: KeyboardView
+    private var autoCap = true
+    private var suggestOn = true
+    private var suggestAllowed = true
+    private var lastShiftTap = 0L
+    private var appliedWindow = ""
+    private var lastBlur = false
+    private val panels by lazy { Panels(this) }
+    private var page = 0
+
+    private val clipboard by lazy { getSystemService(CLIPBOARD_SERVICE) as ClipboardManager }
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { captureClip() }
+
+    private fun captureClip() {
+        val clip = clipboard.primaryClip ?: return
+        // Never store content the source app marked as sensitive (passwords).
+        if (clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return
+        if (clip.itemCount > 0) clip.getItemAt(0).text?.let { panels.add(it.toString()) }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        clipboard.addPrimaryClipChangedListener(clipListener)
+    }
+
+    override fun onDestroy() {
+        clipboard.removePrimaryClipChangedListener(clipListener)
+        super.onDestroy()
+    }
+
+    private fun showClips(p: Int) {
+        page = p.coerceIn(0, maxOf(0, (panels.ordered().size - 1) / 3))
+        kb.showPanel(panels.clipPage(page))
+    }
+
+    private fun clipAt(key: KeyboardView.Key) =
+        panels.ordered().firstOrNull { key.label == it.text || key.label == "📌 " + it.text }
+
+    /** Long press on a clipboard entry: pin or delete. */
+    override fun onLongKey(key: KeyboardView.Key) {
+        if (key.hint == "☺") { showEmoji(); return }
+        if (key.hint.isNotEmpty()) {
+            currentInputConnection?.commitText(key.hint, 1)
+            updateSuggestions()
+            return
+        }
+        val c = clipAt(key) ?: return
+        val menu = PopupMenu(this, kb)
+        menu.menu.add(if (c.pinned) "Unpin" else "Pin")
+        menu.menu.add("Delete")
+        menu.setOnMenuItemClickListener {
+            if (it.title == "Delete") panels.delete(c.text) else panels.togglePin(c.text)
+            showClips(page)
+            true
+        }
+        menu.show()
+    }
+
+    private fun open(c: Class<*>) =
+        startActivity(Intent(this, c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    private lateinit var root: FrameLayout
+    private var emojiView: EmojiView? = null
+
+    private fun showEmoji() {
+        hideEmoji()
+        val h = kb.height
+        kb.stripVisible = false   // the emoji panel has its own header; don't draw the toolbar under it
+        kb.showPanel(listOf(emptyList()))
+        val v = EmojiView(this, panels, Themes.resolve(this).palette.text,
+            type = { currentInputConnection?.commitText(it, 1); panels.used(it) },
+            delete = { onKey(KeyboardView.Key("⌫", KeyboardView.T.DEL), "") },
+            back = { hideEmoji() })
+        root.addView(v, FrameLayout.LayoutParams(-1, h))
+        emojiView = v
+    }
+
+    private fun hideEmoji() {
+        if (::kb.isInitialized) kb.stripVisible = true
+        emojiView?.let { root.removeView(it); kb.symbols = false }
+        emojiView = null
+    }
+
+    private fun voiceInput() {
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        val voice = imm.enabledInputMethodList.firstOrNull { ime ->
+            imm.getEnabledInputMethodSubtypeList(ime, true).any { it.mode == "voice" }
+        }
+        if (voice != null && Build.VERSION.SDK_INT >= 28) switchInputMethod(voice.id)
+        else Toast.makeText(this, "No voice typing service enabled", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun blurEnabled(): Boolean = try {
+        Build.VERSION.SDK_INT >= 31 &&
+            (getSystemService(WINDOW_SERVICE) as WindowManager).isCrossWindowBlurEnabled
+    } catch (_: Throwable) {
+        false
+    }
+
+    override fun onCreateInputView(): View {
+        kb = KeyboardView(this)
+        appliedWindow = "" // new view/window: window glass must be applied again
+        kb.listener = this
+        kb.reload()
+        emojiView = null
+        root = FrameLayout(this)
+        root.addView(kb)
+        return root
+    }
+
+    override fun onEvaluateFullscreenMode() = false
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Light/dark switch or wallpaper change: rebuild Monet colours.
+        if (::kb.isInitialized) {
+            kb.reload(force = true)
+            applyWindowGlass(force = true)
+        }
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        hideEmoji()
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        autoCap = prefs.getBoolean("autocap", true)
+        suggestOn = prefs.getBoolean("suggest", true)
+        kb.reload()
+        applyWindowGlass()
+
+        val inputType = info?.inputType ?: 0
+        val cls = inputType and InputType.TYPE_MASK_CLASS
+        val variation = inputType and InputType.TYPE_MASK_VARIATION
+        kb.symbols = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE
+        kb.shiftState = 0
+
+        suggestAllowed = cls == InputType.TYPE_CLASS_TEXT &&
+            (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0 &&
+            variation != InputType.TYPE_TEXT_VARIATION_PASSWORD &&
+            variation != InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD &&
+            variation != InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD &&
+            variation != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS &&
+            variation != InputType.TYPE_TEXT_VARIATION_URI
+
+        val opts = info?.imeOptions ?: 0
+        val action = opts and EditorInfo.IME_MASK_ACTION
+        val noEnterAction = opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0
+        kb.hasAction = !noEnterAction &&
+            action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED
+        kb.enterLabel = if (!kb.hasAction) "↵" else when (action) {
+            EditorInfo.IME_ACTION_SEARCH -> "🔍"
+            EditorInfo.IME_ACTION_SEND -> "➤"
+            EditorInfo.IME_ACTION_DONE -> "✓"
+            EditorInfo.IME_ACTION_GO -> "→"
+            else -> "↵"
+        }
+        autoCapitalize()
+        updateSuggestions()
+    }
+
+    /** Real window blur on Android 12+ (when the device allows it), rounded top corners for the blur shape. */
+    private fun applyWindowGlass(force: Boolean = false) {
+        val glassy = kb.glassy
+        var blur = false
+        // Skip identical re-application: touching the window every time a field gains focus
+        // is what made the keyboard flash when switching apps.
+        val wantKey = "$glassy|${blurEnabled()}"
+        if (!force && wantKey == appliedWindow) { kb.blurActive = lastBlur; return }
+        appliedWindow = wantKey
+        try {
+            val w = window?.window
+            if (w != null) {
+                val r = 26f * resources.displayMetrics.density
+                val bg = GradientDrawable()
+                bg.setColor(0x01000000)
+                bg.cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                w.setBackgroundDrawable(bg)
+                if (Build.VERSION.SDK_INT >= 31) {
+                    val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+                    if (glassy && wm.isCrossWindowBlurEnabled) {
+                        w.setBackgroundBlurRadius(48)
+                        blur = true
+                    } else {
+                        w.setBackgroundBlurRadius(0)
+                    }
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        kb.blurActive = blur
+        lastBlur = blur
+    }
+
+    override fun onKey(key: KeyboardView.Key, text: String) {
+        val ic = currentInputConnection ?: return
+        when (key.type) {
+            KeyboardView.T.CHAR -> {
+                ic.commitText(text, 1)
+                if (kb.shiftState == 1) kb.shiftState = 0
+                autoCapitalize()
+                updateSuggestions()
+            }
+            KeyboardView.T.SPACE -> {
+                ic.commitText(" ", 1)
+                autoCapitalize()
+                updateSuggestions()
+            }
+            KeyboardView.T.DEL -> {
+                val sel = ic.getSelectedText(0)
+                if (!sel.isNullOrEmpty()) ic.commitText("", 1) else {
+                    ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
+                    ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
+                }
+                autoCapitalize()
+                updateSuggestions()
+            }
+            KeyboardView.T.ENTER -> {
+                enter(ic)
+                updateSuggestions()
+            }
+            KeyboardView.T.SHIFT -> {
+                val now = SystemClock.uptimeMillis()
+                kb.shiftState = when {
+                    kb.shiftState == 2 -> 0
+                    now - lastShiftTap < 300 -> 2
+                    kb.shiftState == 1 -> 0
+                    else -> 1
+                }
+                lastShiftTap = now
+            }
+            KeyboardView.T.SYM -> kb.symbols = true
+            KeyboardView.T.ABC -> {
+                kb.symbols = false
+                autoCapitalize()
+            }
+            KeyboardView.T.GLOBE -> switchKeyboard()
+            KeyboardView.T.GEAR -> {
+                val i = Intent(this, SettingsActivity::class.java)
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
+            }
+            KeyboardView.T.SUGG -> applySuggestion(ic, key.label)
+            KeyboardView.T.SPACER -> {}
+            KeyboardView.T.EMOJIS -> kb.showPanel(panels.emoji(0))
+            KeyboardView.T.TAB -> kb.showPanel(panels.emoji(panels.tabIndex(key.label)))
+            KeyboardView.T.EMOJI -> {
+                ic.commitText(key.label, 1)
+                panels.used(key.label)
+            }
+            KeyboardView.T.CLIPS -> {
+                captureClip()
+                showClips(0)
+            }
+            KeyboardView.T.CLIP -> clipAt(key)?.let { ic.commitText(it.text, 1) }
+            KeyboardView.T.ACTION -> when (key.label) {
+                "◀" -> showClips(page - 1)
+                "▶" -> showClips(page + 1)
+                "Emoji" -> showEmoji()
+                "Resize keyboard" -> open(ResizeActivity::class.java)
+                "Themes" -> open(ThemeActivity::class.java)
+                else -> {
+                    panels.clearUnpinned()
+                    showClips(0)
+                }
+            }
+            KeyboardView.T.MIC -> voiceInput()
+            KeyboardView.T.GIF -> Toast.makeText(this, "GIF search is not available yet", Toast.LENGTH_SHORT).show()
+            KeyboardView.T.GRID -> kb.showPanel(listOf("Emoji", "Resize keyboard", "Themes").map {
+                listOf(KeyboardView.Key(it, KeyboardView.T.ACTION))
+            } + listOf(listOf(KeyboardView.Key("ABC", KeyboardView.T.ABC))))
+        }
+    }
+
+    private fun currentWord(ic: InputConnection): String {
+        val before = ic.getTextBeforeCursor(32, 0)?.toString() ?: ""
+        return before.takeLastWhile { it.isLetter() || it == '\'' }
+    }
+
+    private fun applySuggestion(ic: InputConnection, word: String) {
+        if (word.isEmpty()) return
+        val cur = currentWord(ic)
+        ic.beginBatchEdit()
+        if (cur.isNotEmpty()) ic.deleteSurroundingText(cur.length, 0)
+        ic.commitText("$word ", 1)
+        ic.endBatchEdit()
+        autoCapitalize()
+        updateSuggestions()
+    }
+
+    private fun updateSuggestions() {
+        if (!::kb.isInitialized) return
+        if (!suggestOn || !suggestAllowed || kb.symbols) {
+            kb.setSuggestions(emptyList())
+            return
+        }
+        val ic = currentInputConnection
+        if (ic == null) {
+            kb.setSuggestions(emptyList())
+            return
+        }
+        kb.setSuggestions(currentWord(ic).let { if (it.isEmpty()) emptyList() else Words.suggest(it) })
+    }
+
+    private fun enter(ic: InputConnection) {
+        val ei = currentInputEditorInfo
+        val opts = ei?.imeOptions ?: 0
+        val action = opts and EditorInfo.IME_MASK_ACTION
+        if (opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION == 0 &&
+            action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED
+        ) {
+            ic.performEditorAction(action)
+        } else {
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+        }
+    }
+
+    private fun switchKeyboard() {
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        if (Build.VERSION.SDK_INT >= 28) {
+            if (!switchToNextInputMethod(false)) imm.showInputMethodPicker()
+        } else {
+            imm.showInputMethodPicker()
+        }
+    }
+
+    private fun autoCapitalize() {
+        if (!autoCap || kb.symbols || kb.shiftState == 2) return
+        val ei = currentInputEditorInfo ?: return
+        if (ei.inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_NULL) return
+        val caps = currentInputConnection?.getCursorCapsMode(ei.inputType) ?: 0
+        kb.shiftState = if (caps != 0) 1 else 0
+    }
+}
