@@ -1,0 +1,88 @@
+package com.glasskeys.keyboard
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.os.Bundle
+import android.provider.Settings
+import android.view.View
+import android.view.inputmethod.InputMethodManager
+import androidx.appcompat.app.AppCompatActivity
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+
+class SettingsActivity : AppCompatActivity() {
+    private var shownTheme = ""
+
+    override fun onResume() {
+        super.onResume()
+        if (shownTheme != ThemeStore.selectedId(this)) applyColors()
+    }
+
+    private fun applyColors() {
+        shownTheme = ThemeStore.selectedId(this)
+        Ui.applyTheme(this)
+        window.setBackgroundDrawable(Ui.background())
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.container, SettingsFragment())
+                .commit()
+        }
+    }
+}
+
+class SettingsFragment : PreferenceFragmentCompat() {
+
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.settings, rootKey)
+
+        findPreference<Preference>("enable")?.setOnPreferenceClickListener {
+            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+            true
+        }
+        findPreference<Preference>("select")?.setOnPreferenceClickListener {
+            val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showInputMethodPicker()
+            true
+        }
+        findPreference<Preference>("resize")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), ResizeActivity::class.java))
+            true
+        }
+        findPreference<Preference>("about")?.summary = aboutText()
+        findPreference<Preference>("themes")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), ThemeActivity::class.java))
+            true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val ctx = requireContext()
+        findPreference<Preference>("themes")?.summary =
+            "Current: " + Themes.displayName(ctx, ThemeStore.selectedId(ctx))
+    }
+
+    private fun aboutText(): String {
+        val v = try {
+            requireContext().packageManager
+                .getPackageInfo(requireContext().packageName, 0).versionName ?: "1.5"
+        } catch (e: Exception) {
+            "1.5"
+        }
+        return "Version $v\nAuthor: 『ＳＨ４Ｄ』\nGitHub: djm94485-star"
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setDivider(ColorDrawable(Color.TRANSPARENT))
+        setDividerHeight(0)
+        listView.setBackgroundColor(Color.TRANSPARENT)
+    }
+}
