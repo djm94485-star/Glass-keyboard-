@@ -1,0 +1,6 @@
+{
+  "versionCode": 23,
+  "versionName": "2.3",
+  "apkUrl": "https://github.com/djm94485-star/Glass-keyboard-/releases/latest/download/GlassKeys.apk",
+  "changelog": "Resize the keyboard in landscape too. Portrait and landscape sizes are saved separately."
+}
