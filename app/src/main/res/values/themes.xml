@@ -1,0 +1,20 @@
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#FF9DB5</item>
+        <item name="colorPrimaryDark">#12060C</item>
+        <item name="colorAccent">#FF9DB5</item>
+        <item name="android:windowBackground">@drawable/bg_settings</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#12060C</item>
+        <item name="android:textColorPrimary">#F8EEF1</item>
+        <item name="android:textColorSecondary">#C2A6AE</item>
+        <item name="alertDialogTheme">@style/GlassDialog</item>
+    </style>
+
+    <style name="GlassDialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">#FF9DB5</item>
+        <item name="android:windowBackground">@drawable/glass_dialog</item>
+        <item name="android:textColorPrimary">#F8EEF1</item>
+        <item name="android:textColorSecondary">#C2A6AE</item>
+    </style>
+</resources>
