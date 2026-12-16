@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- outlined face -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M12,2.5a9.5,9.5 0 1,0 0.001,0z" />
+    <!-- eyes -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.9,8.6a1.3,1.3 0 1,0 0.001,0z M15.1,8.6a1.3,1.3 0 1,0 0.001,0z" />
+    <!-- open smile (flat top, round bottom) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.2,13h9.6a4.8,4.8 0 0,1 -9.6,0z" />
+</vector>
