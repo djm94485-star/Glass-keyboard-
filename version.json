@@ -1,0 +1,6 @@
+{
+  "versionCode": 27,
+  "versionName": "2.7",
+  "apkUrl": "https://github.com/djm94485-star/Glass-keyboard-/releases/latest/download/GlassKeys.apk",
+  "changelog": "Clipboard now has two sections: Recent on top and Pinned below, so nothing gets hidden."
+}
