@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="Setup">
+        <Preference
+            android:key="enable"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Turn on GlassKeys in system keyboard settings"
+            android:title="Enable keyboard" />
+        <Preference
+            android:key="select"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Switch to GlassKeys as your current keyboard"
+            android:title="Select keyboard" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="Theme">
+        <Preference
+            android:key="themes"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Choose, create and edit keyboard themes"
+            android:title="Themes" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="Preferences">
+        <Preference
+            android:key="resize"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Portrait and landscape are saved separately. Rotate the phone to set each"
+            android:title="Resize keyboard" />
+        <SeekBarPreference
+            android:defaultValue="52"
+            android:key="key_height"
+            android:layout="@layout/pref_glass_seekbar"
+            android:max="70"
+            android:title="Key height (portrait)"
+            app:min="40"
+            app:showSeekBarValue="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="autocorrect"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Automatically fix clear English spelling mistakes when you press Space"
+            android:title="Auto-correction" />
+        <ListPreference
+            android:defaultValue="default"
+            android:entries="@array/ac_level_names"
+            android:entryValues="@array/ac_level_values"
+            android:key="ac_level"
+            android:layout="@layout/pref_glass_item"
+            android:title="Auto-correction strength"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="nextword"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Suggest the next word after you press Space"
+            android:title="Next-word suggestions" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="learn_typing"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Learn your words and phrases on this device only. Nothing is sent anywhere"
+            android:title="Learn from my typing" />
+        <Preference
+            android:key="clear_learned"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Forget learned words, phrases and undone corrections"
+            android:title="Clear learned data" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="suggest"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Word suggestions above the keys"
+            android:title="Suggestions" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="haptic"
+            android:layout="@layout/pref_glass_item"
+            android:title="Vibrate on keypress" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="sound"
+            android:layout="@layout/pref_glass_item"
+            android:title="Sound on keypress" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="popup"
+            android:layout="@layout/pref_glass_item"
+            android:title="Popup on keypress" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="autocap"
+            android:layout="@layout/pref_glass_item"
+            android:title="Auto-capitalization" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="GIF">
+        <EditTextPreference
+            android:key="giphy_key"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Only needed if this build has no key built in. Free key from developers.giphy.com"
+            android:title="GIPHY API key" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="Updates">
+        <Preference
+            android:key="update"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Check GitHub for a newer version"
+            android:title="Check for updates" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="update_notify"
+            android:layout="@layout/pref_glass_item"
+            android:summary="Show a small bar under the keyboard when a new version is out"
+            android:title="Notify me about updates" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:layout="@layout/pref_glass_category"
+        android:title="About">
+        <Preference
+            android:key="about"
+            android:layout="@layout/pref_glass_item"
+            android:selectable="false"
+            android:title="GlassKeys" />
+    </PreferenceCategory>
+</PreferenceScreen>

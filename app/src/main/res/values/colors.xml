@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+
+    <!-- App colours. Android 12+ replaces these with wallpaper (Monet) colours, see values-v31. -->
+    <color name="gk_text">#F8EEF1</color>
+    <color name="gk_text2">#C2A6AE</color>
+    <color name="gk_accent">#FF9DB5</color>
+    <color name="gk_on_accent">#2A0A16</color>
+    <color name="gk_bg_top">#1C0A12</color>
+    <color name="gk_bg_mid">#2C0E1B</color>
+    <color name="gk_bg_bottom">#12060C</color>
+    <color name="gk_card_stroke">#40FFD6E0</color>
+    <color name="gk_dialog">#F02A0E1B</color>
+</resources>
