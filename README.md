@@ -1,0 +1,140 @@
+# GlassKeys 3.4
+
+## What's new in 3.4 - update alerts show up on their own
+
+- The keyboard now checks for a new version every time it opens, at most once every 30 minutes (it was 12 hours), so people see "Update available" on the keyboard soon after you publish. They no longer have to open the app and tap Check.
+- The check now bypasses GitHub's 5-minute file cache, and a failed check retries after 5 minutes instead of 15.
+- Only people who already have 3.4 get this faster check. Anyone on an older version still uses the old 12-hour timing until they update once.
+- Nothing you type is sent. It is a single plain request for `version.json`.
+
+# GlassKeys 3.3
+
+## What's new in 3.3 - colour palettes with intensity
+
+- **10 new palettes** in Themes > Palettes: Midnight Emerald, Sunset Coral, Arctic Ice, Royal Sapphire, Champagne Gold, Dusty Rose, Cyber Lime, Teal Ocean, Amethyst and Burnt Copper. Each uses its six-colour ramp for the background, keys, edges and accents.
+- **Intensity slider**: pick a palette and an Intensity slider appears under the preview. Drag from Soft (calm, almost neutral) to Vivid (full colour with tinted keys). Each palette remembers its own setting.
+
+# GlassKeys 3.2
+
+## What's new in 3.2
+
+- **5,000 more built-in words** added to the dictionary, so fewer real words are underlined or "corrected". Every word from earlier versions is still there and keeps its place.
+- The new list includes many rare words and surnames, so the autocorrect ranks them below everyday words. They are recognised, but they will not beat a common word when fixing a typo.
+
+# GlassKeys 3.1
+
+## What's new in 3.1 - GIFs from GIPHY
+
+- The **GIF** button now opens a GIF panel: trending GIFs, a search box with its own mini keyboard, and "Powered by GIPHY".
+- Tap a GIF to send it. Apps that accept images (WhatsApp, Telegram, Messages and others) get the real GIF; other apps get the GIPHY link instead.
+- **Setup (for you, once)**: get a free key at developers.giphy.com, then either add a GitHub secret named `GIPHY_API_KEY` (Settings > Secrets and variables > Actions) or put `GIPHY_API_KEY=yourkey` in `gradle.properties`. The key is built into the app, so users never type one. If a build has no key, GlassKeys Settings > GIF > GIPHY API key works as a fallback. (Tenor's API was shut down by Google on 30 June 2026.)
+- **Privacy**: GIF searches are sent to GIPHY, but only while the GIF panel is open. Normal typing is never sent anywhere.
+
+# GlassKeys 3.0
+
+## What's new in 3.0 - Gboard-style autocorrect
+
+- **Touch model**: the keyboard now remembers *where* your finger landed, not just which key. A tap between two keys counts for both, so "wprd" becomes "word".
+- **Smarter search**: a word trie with weighted edits finds fixes for neighbour-key slips, missing or doubled letters, swapped letters ("teh", "hwo") and vowel mix-ups ("definately").
+- **Context**: the previous word helps pick the right fix, and words you type often get a boost.
+- **Safer decisions**: it only auto-corrects when the fix is clearly better and not a coin-flip. Names, brands, slang and ALL-CAPS words are left alone, and a capitalised word in the middle of a sentence is only suggested.
+- **Next-word suggestions** after you press Space.
+- **Learns from you** (on this device only): undo a correction with Backspace, or tap your own spelling in the strip, and that word is never auto-corrected again.
+- **Contractions and "I"**: dont -> don't, im -> I'm, i -> I.
+- **New settings**: Auto-correction strength (Modest / Default / Aggressive), Next-word suggestions, Learn from my typing, Clear learned data.
+- The suggestion strip's middle slot is always what Space will type; the typed word sits beside it when a correction is pending.
+
+Limits: English only, no sentence-level grammar fixing, and the word-frequency order comes from the built-in lists, so a few close calls (for example "wating" -> waiting / wanting) are left for you to choose.
+
+# GlassKeys 2.9
+
+## What's new in 2.9
+
+- Many more everyday words for daily life (food, home, health, work, school, travel, money), including word forms like walked, running and children.
+
+# GlassKeys 2.8
+
+## What's new in 2.8
+
+- More built-in words: Gen Z slang, feelings and empathy words, so suggestions and autocorrect understand how you talk.
+
+# GlassKeys 2.7
+
+## What's new in 2.7
+
+- Clipboard has two sections: Recent on top, Pinned below. Use the arrows to see more of each.
+
+# GlassKeys 2.6
+
+## What's new in 2.6
+
+- Slide your finger on the space bar to move the cursor left and right, like Gboard. A normal tap still types a space.
+
+# GlassKeys 2.5
+
+## What's new in 2.5
+
+- Bigger built-in English dictionary for better autocorrect.
+- New words you type are remembered on this device and shown with a red underline.
+- Type the start of a saved word and it appears in the suggestions.
+- A wrong spelling of a saved word is corrected to your saved spelling when you press space.
+
+# GlassKeys 2.4
+
+## What's new in 2.4
+
+- Landscape mode: the keyboard can now be made much taller.
+
+# GlassKeys 2.3
+
+## What's new in 2.3
+
+- Resize the keyboard in landscape too. Portrait and landscape sizes are saved separately.
+
+# GlassKeys 2.2
+
+## What's new in 2.2
+
+- **Landscape sizing**: in landscape the keyboard is now capped to about 40% of the screen height, so it no longer covers the text field. Portrait is unchanged and still follows your key-height setting.
+
+# GlassKeys 2.1
+
+Author: 『ＳＨ４Ｄ』
+
+## What's new in 2.1 — Update notifications
+
+- **Update bar**: when a newer version is published, a small glass bar appears under the keyboard ("Update available · v2.x") with an **Update** button and a close (✕) button.
+- **Settings → Updates**: *Check for updates* checks right away; *Notify me about updates* turns the bar off.
+- **Privacy**: the app now has the INTERNET permission, used only for one GET request to `version.json` in this GitHub repo (at most every 12 hours). Nothing you type is ever sent anywhere.
+- **Signed releases**: the GitHub Actions workflow now builds a signed release APK and publishes it as a GitHub Release (`GlassKeys.apk`).
+- Releasing a new version: bump `versionCode`/`versionName` in `app/build.gradle.kts`, bump the same numbers in `version.json`, push to `main`.
+
+# GlassKeys 1.10 (previous)
+
+## What's new in 1.10 — Number & symbols layout
+
+- Primary number page: `1234567890` / `@#$_&-+()/` / `=\< * " ' : ; ! ? ⌫`, bottom row `ABC , 1234 English . ↵`.
+- New secondary symbols page (tap `=\<`): `~ \` | • √ π ÷ × § Δ` / `£ ¢ € ¥ ^ ° = { } \` / `?123 % © ® ™ ✓ [ ] ⌫`, bottom row `ABC < 1234 English > ↵`.
+- `?123` returns to the primary page, the `1234` key toggles between the two pages, `ABC` returns to letters. All switching happens inside the existing keyboard view.
+- Language/keyboard switching (🌐) stays on the ABC page.
+
+
+## What's new in 1.9 — Smart English autocorrection
+
+- **Balanced offline autocorrection**: fixes a focused set of common English typing mistakes when Space is pressed.
+- **Safer word handling**: known words and personal words are left unchanged; correction is disabled in password, email, URI and no-suggestions fields.
+- **Improved suggestion strip**: typo correction is offered alongside the original typed word and prefix suggestions.
+- **Undo last correction**: pressing Backspace immediately after an automatic correction restores the original spelling.
+- **Personal vocabulary**: choosing the original spelling from the suggestion strip saves it locally to help prevent repeat corrections.
+- **Settings toggle**: Auto-correction can be disabled independently of word suggestions.
+- **Offline and lightweight**: autocorrection runs fully on the device, with no cloud service or external language-model dependency.
+
+The autocorrection engine is deliberately conservative. It is a lightweight first release, not a claim of feature parity with Gboard. Contextual sentence-level grammar correction and full Bangla/Banglish support are not included in 1.9.
+
+## Existing features
+
+All existing keyboard UI, themes, Monet/Dynamic Color integration, clipboard, emoji panel, keyboard resizing, haptics, sound and GitHub Actions APK workflow are retained from the 1.8 source.
+
+## Build
+
+Push this project to GitHub and run the existing **Build APK** workflow, or build with `gradle assembleDebug` using Android Gradle Plugin 8.5.2 and Java 17.

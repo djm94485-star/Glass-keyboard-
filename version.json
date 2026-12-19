@@ -1,0 +1,6 @@
+{
+  "versionCode": 34,
+  "versionName": "3.4",
+  "apkUrl": "https://github.com/djm94485-star/Glass-keyboard-/releases/latest/download/GlassKeys.apk",
+  "changelog": "Faster update alerts: the keyboard now checks for new versions by itself, no need to open the app. Includes 10 colour palettes with an intensity slider."
+}
