@@ -1,0 +1,6 @@
+{
+  "versionCode": 30,
+  "versionName": "3.0",
+  "apkUrl": "https://github.com/djm94485-star/Glass-keyboard-/releases/latest/download/GlassKeys.apk",
+  "changelog": "Gboard-style autocorrect: uses where you tap, understands context, suggests the next word and learns from corrections you undo."
+}
