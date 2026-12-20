@@ -1,0 +1,6 @@
+{
+  "versionCode": 38,
+  "versionName": "3.8",
+  "apkUrl": "https://github.com/djm94485-star/Glass-keyboard-/releases/latest/download/GlassKeys.apk",
+  "changelog": "Diagnostics: shows why the suggestion bar is empty, plus a suggestion self-test in Settings."
+}
