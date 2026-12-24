@@ -1,0 +1,2 @@
+- Full emoji set (about 1,900), grouped into categories with a name and icon on each.
+- Scroll through all categories in one list; the top tabs follow along.
