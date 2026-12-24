@@ -1,0 +1,2 @@
+- Fixed a crash when adding a video or photo theme.
+- Update pop-up in the app when a new version is released.

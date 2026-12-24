@@ -1,0 +1,6 @@
+{
+  "versionCode": 43,
+  "versionName": "4.3",
+  "apkUrl": "https://github.com/djm94485-star/Glass-keyboard-/releases/latest/download/GlassKeys.apk",
+  "changelog": "Fixed a crash when adding a video or photo theme. Update pop-up in the app when a new version is released."
+}
