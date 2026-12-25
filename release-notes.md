@@ -1,0 +1,4 @@
+- Emoji suggestion: type a word such as lol, cry or sigma and the emoji appears on the right.
+- Big number pad for OTP, number and phone fields, with a copied code offered to paste.
+- An e-mail address typed once is saved on the phone and suggested next time.
+- New picture on the keyboard-switch key, following your key shape.
