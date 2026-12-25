@@ -1,0 +1,6 @@
+{
+  "versionCode": 46,
+  "versionName": "4.5-fix",
+  "apkUrl": "https://github.com/djm94485-star/Glass-keyboard-/releases/latest/download/GlassKeys.apk",
+  "changelog": "Fix icon shape: the keyboard-switch picture fills the whole key in every key shape."
+}

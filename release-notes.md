@@ -1,0 +1,1 @@
+- Fix icon shape: the keyboard-switch picture fills the whole key in every key shape.
