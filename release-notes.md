@@ -1,0 +1,1 @@
+- New Custom themes section: Assassin, Gilded, Iron Suit (each with its own key press animation) and Pikaboo.

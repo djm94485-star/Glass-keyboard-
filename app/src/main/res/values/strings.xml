@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">GlassKeys</string>
+    <string-array name="ac_level_names">
+        <item>Modest</item>
+        <item>Default</item>
+        <item>Aggressive</item>
+    </string-array>
+    <string-array name="ac_level_values">
+        <item>modest</item>
+        <item>default</item>
+        <item>aggressive</item>
+    </string-array>
+</resources>
