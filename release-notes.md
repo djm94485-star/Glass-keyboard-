@@ -1,0 +1,1 @@
+- New animated theme, Pikaboo: a cat peeks from behind the keys and taps the key you press.
